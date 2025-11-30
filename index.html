@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Pi Universe | Mathematical Aesthetic</title>
+    
+    <!-- Fonts: Cormorant Garamond (Classical Math) & Inter (Modern UI) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,400&family=Inter:wght@200;300;400;600&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Three.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        void: '#030305',
+                        gold: '#FFD700',
+                        pi0: '#F8F9FA', // White
+                        pi1: '#FFD700', // Gold
+                        pi2: '#007FFF', // Azure
+                        pi3: '#008080', // Teal
+                        pi4: '#50C878', // Emerald
+                        pi5: '#EE82EE', // Violet
+                        pi6: '#FF7F50', // Coral
+                        pi7: '#120A8F', // Ultramarine
+                        pi8: '#DE3163', // Pinkish Red
+                        pi9: '#4B0082', // Indigo
+                    },
+                    fontFamily: {
+                        serif: ['"Cormorant Garamond"', 'serif'],
+                        sans: ['"Inter"', 'sans-serif'],
+                    },
+                    backgroundImage: {
+                        'gradient-radial': 'radial-gradient(var(--tw-gradient-stops))',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #030305;
+            color: #ffffff;
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #030305;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #333;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #FFD700;
+        }
+
+        /* Utilities */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .neon-text {
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+        }
+        
+        .gold-glow {
+            box-shadow: 0 0 30px rgba(255, 215, 0, 0.1);
+        }
+
+        /* Animation Classes */
+        .fade-in-up {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 1s ease-out, transform 1s ease-out;
+        }
+        .fade-in-up.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .math-symbol {
+            font-family: 'Times New Roman', serif;
+            font-style: italic;
+        }
+
+        /* Loading Screen */
+        #loader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #030305;
+            z-index: 9999;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 0.8s ease;
+        }
+        .loader-ring {
+            width: 60px;
+            height: 60px;
+            border: 2px solid rgba(255,215,0,0.1);
+            border-top: 2px solid #FFD700;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        /* Golden Ratio Section SVG */
+        .golden-path {
+            fill: none;
+            stroke: #FFD700;
+            stroke-width: 1;
+            stroke-dasharray: 1000;
+            stroke-dashoffset: 1000;
+            transition: stroke-dashoffset 2s ease-in-out;
+        }
+        .golden-container:hover .golden-path {
+            stroke-dashoffset: 0;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-gold selection:text-void">
+
+    <!-- Loader -->
+    <div id="loader">
+        <div class="flex flex-col items-center gap-4">
+            <div class="loader-ring"></div>
+            <div class="font-serif text-gold tracking-widest text-sm">CALCULATING INFINITY</div>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full z-50 px-6 py-6 transition-all duration-300" id="navbar">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <div class="text-2xl font-serif font-bold tracking-wider flex items-center gap-2">
+                <span class="text-gold text-3xl">π</span>
+                <span class="opacity-80">UNIVERSE</span>
+            </div>
+            <div class="hidden md:flex gap-8 font-sans text-xs tracking-[0.2em] uppercase text-gray-400">
+                <a href="#visualizer" class="hover:text-gold transition-colors">Digits</a>
+                <a href="#geometry" class="hover:text-gold transition-colors">Geometry</a>
+                <a href="#interactive" class="hover:text-gold transition-colors">Interact</a>
+                <a href="#cosmos" class="hover:text-gold transition-colors">3D Cosmos</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 1. Hero Section -->
+    <section class="relative h-screen w-full overflow-hidden flex items-center justify-center">
+        <!-- Background Canvas -->
+        <canvas id="hero-canvas" class="absolute top-0 left-0 w-full h-full opacity-60"></canvas>
+        
+        <!-- Hero Content -->
+        <div class="relative z-10 text-center px-4 mix-blend-difference">
+            <h1 class="font-serif text-6xl md:text-8xl lg:text-9xl font-thin tracking-tighter mb-6 fade-in-up">
+                The Infinite <br/> <span class="italic text-gold">Beauty</span> of <span class="math-symbol">π</span>
+            </h1>
+            <p class="font-sans text-sm md:text-base tracking-[0.3em] uppercase opacity-70 fade-in-up" style="transition-delay: 0.2s;">
+                Where Mathematics Becomes Art
+            </p>
+        </div>
+
+        <!-- Scroll Indicator -->
+        <div class="absolute bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 opacity-50 animate-bounce">
+            <span class="text-[10px] tracking-widest">EXPLORE</span>
+            <i data-lucide="chevron-down" class="w-4 h-4"></i>
+        </div>
+    </section>
+
+    <!-- 2. Pi Digit Visualization -->
+    <section id="visualizer" class="relative py-24 px-4 bg-void">
+        <div class="max-w-7xl mx-auto">
+            <div class="mb-16 text-center fade-in-up">
+                <h2 class="font-serif text-4xl md:text-5xl mb-4">The Fabric of Numbers</h2>
+                <p class="font-sans text-gray-400 max-w-lg mx-auto font-light">
+                    Visualizing the first 1,000 digits. The "Fabric" connects recurring numbers with chords and highlights consecutive repeats (knots), revealing the hidden texture of randomness.
+                </p>
+            </div>
+
+            <!-- Visualization Controls -->
+            <div class="flex justify-center gap-4 mb-8 fade-in-up">
+                <button onclick="setVisMode('fabric')" class="glass-panel px-6 py-2 rounded-full text-xs hover:bg-gold hover:text-void transition-all active:scale-95">Fabric</button>
+                <button onclick="setVisMode('spiral')" class="glass-panel px-6 py-2 rounded-full text-xs hover:bg-gold hover:text-void transition-all active:scale-95">Spiral</button>
+                <button onclick="setVisMode('matrix')" class="glass-panel px-6 py-2 rounded-full text-xs hover:bg-gold hover:text-void transition-all active:scale-95">Matrix</button>
+            </div>
+
+            <!-- Canvas Container -->
+            <div class="relative w-full aspect-video md:aspect-[2/1] rounded-xl overflow-hidden glass-panel fade-in-up border-opacity-20 border-gray-700">
+                <canvas id="pi-vis-canvas" class="w-full h-full"></canvas>
+            </div>
+
+            <!-- Legend -->
+            <div class="mt-8 flex flex-wrap justify-center gap-4 md:gap-8 fade-in-up">
+                <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-pi0"></span><span class="text-xs text-gray-500">0</span></div>
+                <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-pi1"></span><span class="text-xs text-gray-500">1</span></div>
+                <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-pi2"></span><span class="text-xs text-gray-500">2</span></div>
+                <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-pi3"></span><span class="text-xs text-gray-500">3</span></div>
+                <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-pi4"></span><span class="text-xs text-gray-500">4</span></div>
+                <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-pi5"></span><span class="text-xs text-gray-500">5</span></div>
+                <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-pi6"></span><span class="text-xs text-gray-500">6</span></div>
+                <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-pi7"></span><span class="text-xs text-gray-500">7</span></div>
+                <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-pi8"></span><span class="text-xs text-gray-500">8</span></div>
+                <div class="flex items-center gap-2"><span class="w-3 h-3 rounded-full bg-pi9"></span><span class="text-xs text-gray-500">9</span></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3. Golden Ratio & Geometry -->
+    <section id="geometry" class="py-24 bg-gradient-to-b from-void to-[#0a0a0c] overflow-hidden">
+        <div class="max-w-7xl mx-auto px-6 grid grid-cols-1 md:grid-cols-2 gap-16 items-center">
+            
+            <div class="order-2 md:order-1 fade-in-up">
+                <h2 class="font-serif text-4xl md:text-5xl mb-6">Divine Proportions</h2>
+                <p class="font-sans text-gray-400 mb-6 font-light leading-relaxed">
+                    The Golden Ratio ($\phi \approx 1.618$) and $\pi$ are the architects of nature. From the spiral of a nautilus shell to the formation of galaxies, these constants govern the aesthetic laws of the universe.
+                </p>
+                
+                <div class="grid grid-cols-2 gap-4 mt-8">
+                    <div class="glass-panel p-6 rounded-lg group hover:bg-white/5 transition-all cursor-pointer">
+                        <div class="text-gold mb-2"><i data-lucide="circle" class="w-6 h-6"></i></div>
+                        <h3 class="font-serif text-xl">The Circle</h3>
+                        <p class="text-xs text-gray-500 mt-2">Perfect symmetry defined by a single center point.</p>
+                    </div>
+                    <div class="glass-panel p-6 rounded-lg group hover:bg-white/5 transition-all cursor-pointer">
+                        <div class="text-gold mb-2"><i data-lucide="move-diagonal" class="w-6 h-6"></i></div>
+                        <h3 class="font-serif text-xl">The Spiral</h3>
+                        <p class="text-xs text-gray-500 mt-2">Logarithmic growth mapped through geometric progression.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Animated SVG Container -->
+            <div class="order-1 md:order-2 flex justify-center golden-container fade-in-up delay-200">
+                <svg width="400" height="300" viewBox="0 0 500 350" class="w-full h-auto">
+                    <!-- Golden Rectangle & Spiral Approximation -->
+                    <rect x="50" y="50" width="400" height="247.2" class="golden-path" style="stroke: rgba(255,255,255,0.2);" />
+                    <rect x="50" y="50" width="247.2" height="247.2" class="golden-path" />
+                    <rect x="297.2" y="50" width="152.8" height="152.8" class="golden-path" />
+                    <rect x="297.2" y="202.8" width="94.4" height="94.4" class="golden-path" />
+                    <path d="M 297.2 297.2 A 247.2 247.2 0 0 1 50 50" class="golden-path" />
+                    <path d="M 297.2 202.8 A 152.8 152.8 0 0 0 450 50" class="golden-path" />
+                    <path d="M 391.6 202.8 A 94.4 94.4 0 0 1 297.2 297.2" class="golden-path" />
+                    
+                    <!-- Pulsing center -->
+                    <circle cx="365" cy="240" r="4" fill="#FFD700">
+                        <animate attributeName="opacity" values="0.2;1;0.2" dur="3s" repeatCount="indefinite" />
+                        <animate attributeName="r" values="4;8;4" dur="3s" repeatCount="indefinite" />
+                    </circle>
+                </svg>
+            </div>
+        </div>
+    </section>
+
+    <!-- 4. Interactive Pi Tool -->
+    <section id="interactive" class="py-24 relative overflow-hidden">
+        <div class="absolute inset-0 bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-gray-900 via-void to-void opacity-50"></div>
+        
+        <div class="max-w-4xl mx-auto px-6 relative z-10 text-center">
+            <h2 class="font-serif text-3xl md:text-4xl mb-2 fade-in-up">Interactive Calculus</h2>
+            <p class="text-xs font-sans uppercase tracking-widest text-gold mb-12 fade-in-up">Move your mouse to expand the universe</p>
+
+            <div class="h-[400px] w-full glass-panel rounded-2xl flex items-center justify-center relative overflow-hidden cursor-crosshair group" id="interaction-zone">
+                
+                <!-- Grid Background -->
+                <div class="absolute inset-0" style="background-image: linear-gradient(rgba(255,255,255,0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.05) 1px, transparent 1px); background-size: 40px 40px;"></div>
+
+                <!-- The Circle -->
+                <div id="dynamic-circle" class="rounded-full border border-gold/50 bg-gold/5 shadow-[0_0_30px_rgba(255,215,0,0.1)] transition-all duration-75 ease-out flex items-center justify-center relative" style="width: 100px; height: 100px;">
+                    <!-- Radius Line -->
+                    <div class="absolute top-1/2 left-1/2 h-[1px] bg-gold w-1/2 origin-left"></div>
+                    <span class="absolute top-1/2 left-3/4 -translate-y-4 text-[10px] text-gold font-mono">r</span>
+                </div>
+
+                <!-- Data HUD -->
+                <div class="absolute bottom-6 left-6 text-left font-mono text-sm space-y-2 pointer-events-none">
+                    <div class="flex gap-4">
+                        <span class="text-gray-500">RADIUS (r):</span>
+                        <span id="val-r" class="text-white">50.00</span> px
+                    </div>
+                    <div class="flex gap-4">
+                        <span class="text-gray-500">CIRCUMFERENCE (C):</span>
+                        <span id="val-c" class="text-gold">314.15</span> px
+                    </div>
+                    <div class="text-xs text-gray-600 mt-2">C = 2 × π × r</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 5. 3D Pi Universe (Three.js) -->
+    <section id="cosmos" class="relative h-screen w-full">
+        <!-- Canvas wrapper -->
+        <div id="three-container" class="absolute inset-0 z-0"></div>
+        
+        <div class="absolute bottom-10 left-6 z-10 pointer-events-none fade-in-up">
+            <h2 class="font-serif text-5xl md:text-7xl text-white/90 mix-blend-overlay">Cosmos</h2>
+            <p class="font-sans text-xs tracking-widest text-gold mt-2">DATA VISUALIZATION IN 3D SPACE</p>
+        </div>
+
+        <div class="absolute top-1/2 right-10 -translate-y-1/2 flex flex-col gap-4 z-10">
+            <div class="w-1 h-20 bg-gray-800 rounded-full overflow-hidden">
+                <div class="w-full h-1/2 bg-gold animate-pulse"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-black border-t border-white/10 py-16 text-center">
+        <div class="flex justify-center mb-6">
+            <div class="w-12 h-12 rounded-full border border-gold/30 flex items-center justify-center relative">
+                <div class="absolute inset-0 rounded-full border border-transparent border-t-gold animate-spin" style="animation-duration: 3s;"></div>
+                <span class="font-serif text-xl italic text-gold">π</span>
+            </div>
+        </div>
+        <p class="font-sans text-xs text-gray-500 tracking-widest">DESIGNED FOR THE MATHEMATICALLY INCLINED</p>
+        <p class="font-serif italic text-gray-700 mt-4 text-sm">"The essence of mathematics is not to make simple things complicated,<br>but to make complicated things simple."</p>
+    </footer>
+
+    <!-- Scripts -->
+    <script>
+        // Constants & Data
+        const PI_RAW = "3.1415926535897932384626433832795028841971693993751058209749445923078164062862089986280348253421170679821480865132823066470938446095505822317253594081284811174502841027019385211055596446229489549303819644288109756659334461284756482337867831652712019091456485669234603486104543266482133936072602491412737245870066063155881748815209209628292540917153643678925903600113305305488204665213841469519415116094330572703657595919530921861173819326117931051185480744623799627495673518857527248912279381830119491298336733624406566430860213949463952247371907021798609437027705392171762931767523846748184676694051320005681271452635608277857713427577896091736371787214684409012249534301465495853710507922796892589235420199561121290219608640344181598136297747713099605187072113499999983729780499510597317328160963185950244594553469083026425223082533446850352619311881710100031378387528865875332083814206171776691473035982534904287554687311595628638823537875937519577818577805321712268066130019278766111959092164201989";
+        const COLORS = {
+            '0': '#F8F9FA', '1': '#FFD700', '2': '#007FFF', '3': '#008080', 
+            '4': '#50C878', '5': '#EE82EE', '6': '#FF7F50', '7': '#120A8F', 
+            '8': '#DE3163', '9': '#4B0082'
+        };
+
+        // --- 1. Loader & Init ---
+        window.addEventListener('load', () => {
+            const loader = document.getElementById('loader');
+            loader.style.opacity = '0';
+            setTimeout(() => loader.remove(), 800);
+            
+            initHeroCanvas();
+            initVisCanvas();
+            initInteraction();
+            initThreeJS();
+            initObserver();
+        });
+
+        // --- 2. Scroll Observer for Animations ---
+        function initObserver() {
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                    }
+                });
+            }, { threshold: 0.1 });
+
+            document.querySelectorAll('.fade-in-up').forEach(el => observer.observe(el));
+        }
+
+        // --- 3. Hero Canvas (Infinite Spiral) ---
+        function initHeroCanvas() {
+            const canvas = document.getElementById('hero-canvas');
+            const ctx = canvas.getContext('2d');
+            let w, h, center;
+            let time = 0;
+
+            function resize() {
+                w = canvas.width = window.innerWidth;
+                h = canvas.height = window.innerHeight;
+                center = { x: w/2, y: h/2 };
+            }
+            window.addEventListener('resize', resize);
+            resize();
+
+            function draw() {
+                ctx.fillStyle = '#030305';
+                ctx.fillRect(0, 0, w, h);
+                
+                // Draw Geometric Background Grid
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.03)';
+                ctx.lineWidth = 1;
+                const gridSize = 50;
+                
+                // Rotating Grid
+                ctx.save();
+                ctx.translate(center.x, center.y);
+                ctx.rotate(time * 0.05); // Slow rotation
+                
+                // Draw spiral dots
+                for (let i = 0; i < 300; i++) {
+                    const angle = 0.1 * i;
+                    const r = 2 * i; // Archimedean spiral
+                    const x = r * Math.cos(angle + time);
+                    const y = r * Math.sin(angle + time);
+                    
+                    if (Math.abs(x) < w && Math.abs(y) < h) {
+                        ctx.fillStyle = i % 10 === 0 ? '#FFD700' : 'rgba(255,255,255,0.2)';
+                        ctx.beginPath();
+                        ctx.arc(x, y, i % 10 === 0 ? 1.5 : 0.8, 0, Math.PI*2);
+                        ctx.fill();
+                    }
+                }
+                ctx.restore();
+
+                // Draw Pi Digits flowing
+                ctx.font = '14px "Inter"';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                
+                const ringCount = 5;
+                for (let r = 1; r <= ringCount; r++) {
+                    const radius = r * 80 + Math.sin(time * 0.5 + r) * 20;
+                    const charCount = Math.floor((2 * Math.PI * radius) / 15);
+                    
+                    for (let i = 0; i < charCount; i++) {
+                        const angle = (i / charCount) * Math.PI * 2 + (time * (r % 2 === 0 ? 0.05 : -0.05));
+                        const x = center.x + Math.cos(angle) * radius;
+                        const y = center.y + Math.sin(angle) * radius;
+                        
+                        // Pick digit based on arbitrary index from rotation
+                        const digitIdx = (i + Math.floor(time * 10)) % 100;
+                        const digit = PI_RAW[digitIdx];
+                        
+                        ctx.fillStyle = `rgba(255, 255, 255, ${0.1 + (Math.sin(angle + time) * 0.1)})`;
+                        if (Math.random() > 0.995) ctx.fillStyle = '#FFD700'; // Random sparkle
+                        
+                        ctx.fillText(digit, x, y);
+                    }
+                }
+
+                time += 0.005;
+                requestAnimationFrame(draw);
+            }
+            draw();
+        }
+
+        // --- 4. Digit Visualizer ---
+        let visMode = 'fabric'; // Set default to new mode
+        let visTime = 0;
+        
+        function setVisMode(mode) {
+            visMode = mode;
+        }
+
+        function initVisCanvas() {
+            const canvas = document.getElementById('pi-vis-canvas');
+            const ctx = canvas.getContext('2d');
+            let w, h;
+            let particles = [];
+            const digitCount = 600; // Reduced slightly for chord performance
+
+            function resize() {
+                // Scale for high DPI
+                const dpr = window.devicePixelRatio || 1;
+                const rect = canvas.getBoundingClientRect();
+                canvas.width = rect.width * dpr;
+                canvas.height = rect.height * dpr;
+                ctx.scale(dpr, dpr);
+                w = rect.width;
+                h = rect.height;
+                createParticles();
+            }
+
+            function createParticles() {
+                particles = [];
+                let lastIndices = {}; // Track last position of each digit 0-9
+
+                for(let i=0; i<digitCount; i++) {
+                    const digit = PI_RAW[i];
+                    if(!digit) continue;
+                    
+                    // Identify if this connects to a previous same digit
+                    const prevIndex = lastIndices[digit];
+                    lastIndices[digit] = i;
+
+                    particles.push({
+                        index: i,
+                        digit: digit,
+                        color: COLORS[digit],
+                        x: w/2,
+                        y: h/2,
+                        tx: w/2,
+                        ty: h/2,
+                        prevSameDigitIndex: prevIndex, // Link to previous '7' if this is '7'
+                        isRepeat: (i > 0 && PI_RAW[i-1] === digit) // Is this a consecutive repeat (e.g. 33)
+                    });
+                }
+            }
+
+            function updateTargets() {
+                const centerX = w/2;
+                const centerY = h/2;
+
+                if (visMode === 'spiral' || visMode === 'fabric') {
+                    // Golden Angle Spiral
+                    const phi = (1 + Math.sqrt(5)) / 2;
+                    const goldenAngle = 2 * Math.PI * (1 - 1/phi); // ~2.399 radians
+                    const spread = (visMode === 'fabric') ? 14 : 11; // Wider spread for fabric to see chords
+
+                    for(let i=0; i<particles.length; i++) {
+                        const r = spread * Math.sqrt(i);
+                        const theta = i * goldenAngle; 
+                        
+                        // Add slow rotation to the whole fabric
+                        const rotationOffset = visTime * 0.05;
+
+                        particles[i].tx = centerX + r * Math.cos(theta + rotationOffset);
+                        particles[i].ty = centerY + r * Math.sin(theta + rotationOffset);
+                    }
+                } else if (visMode === 'matrix') {
+                    const cols = 40;
+                    const cellW = w / cols;
+                    const cellH = 15;
+                    const offsetX = (w - (cols * cellW)) / 2;
+                    
+                    for(let i=0; i<particles.length; i++) {
+                        const col = i % cols;
+                        const row = Math.floor(i / cols);
+                        particles[i].tx = offsetX + 10 + col * cellW;
+                        particles[i].ty = 30 + row * cellH;
+                    }
+                }
+            }
+
+            function animate() {
+                updateTargets();
+                visTime += 0.01;
+                
+                ctx.clearRect(0, 0, w, h);
+                
+                // Background tint
+                ctx.fillStyle = 'rgba(3, 3, 5, 1)';
+                ctx.fillRect(0, 0, w, h);
+
+                // --- Drawing Logic for Fabric Mode ---
+                if (visMode === 'fabric') {
+                    ctx.lineWidth = 0.5;
+                    
+                    // 1. Draw Sequential Thread (The path of Pi)
+                    ctx.beginPath();
+                    ctx.strokeStyle = 'rgba(255, 255, 255, 0.05)';
+                    for(let i=0; i<particles.length; i++) {
+                         let p = particles[i];
+                         // Smooth LERP movement
+                         p.x += (p.tx - p.x) * 0.05;
+                         p.y += (p.ty - p.y) * 0.05;
+                         
+                         if (i === 0) ctx.moveTo(p.x, p.y);
+                         else ctx.lineTo(p.x, p.y);
+                    }
+                    ctx.stroke();
+
+                    // 2. Draw Recurrence Chords (Connects same digits)
+                    for(let i=0; i<particles.length; i++) {
+                        let p = particles[i];
+                        
+                        // Only draw chords for some to prevent total clutter, or use very low opacity
+                        if (p.prevSameDigitIndex !== undefined) {
+                            let prevP = particles[p.prevSameDigitIndex];
+                            
+                            // Distance check to avoid drawing chords across the whole screen if spiral is unwound
+                            let dist = Math.hypot(p.x - prevP.x, p.y - prevP.y);
+                            if (dist < 150) {
+                                ctx.beginPath();
+                                ctx.strokeStyle = p.color + '15'; // Hex + low alpha
+                                ctx.moveTo(p.x, p.y);
+                                ctx.lineTo(prevP.x, prevP.y);
+                                ctx.stroke();
+                            }
+                        }
+                    }
+                } else {
+                    // Standard update for other modes
+                    for(let p of particles) {
+                        p.x += (p.tx - p.x) * 0.05;
+                        p.y += (p.ty - p.y) * 0.05;
+                    }
+                }
+
+                // --- Draw Particles & Knots ---
+                for(let i=0; i<particles.length; i++) {
+                    let p = particles[i];
+                    
+                    // Base Dot
+                    ctx.fillStyle = p.color;
+                    ctx.beginPath();
+                    const radius = (visMode === 'matrix') ? 1.5 : 2;
+                    ctx.arc(p.x, p.y, radius, 0, Math.PI*2);
+                    ctx.fill();
+
+                    // Fabric Special Effects
+                    if (visMode === 'fabric') {
+                        // "Knots": Highlight consecutive repeats (e.g. 33, 99)
+                        if (p.isRepeat) {
+                            ctx.beginPath();
+                            ctx.strokeStyle = p.color;
+                            ctx.lineWidth = 1;
+                            // Pulsing ring
+                            let ringSize = 4 + Math.sin(visTime * 2 + i) * 2; 
+                            ctx.arc(p.x, p.y, ringSize, 0, Math.PI*2);
+                            ctx.stroke();
+                        }
+                    }
+                }
+                
+                requestAnimationFrame(animate);
+            }
+
+            window.addEventListener('resize', resize);
+            resize();
+            animate();
+        }
+
+        // --- 5. Interactive Section ---
+        function initInteraction() {
+            const zone = document.getElementById('interaction-zone');
+            const circle = document.getElementById('dynamic-circle');
+            const valR = document.getElementById('val-r');
+            const valC = document.getElementById('val-c');
+
+            zone.addEventListener('mousemove', (e) => {
+                const rect = zone.getBoundingClientRect();
+                const centerX = rect.left + rect.width / 2;
+                const centerY = rect.top + rect.height / 2;
+                
+                // Calculate distance from center to mouse
+                const dist = Math.sqrt(Math.pow(e.clientX - centerX, 2) + Math.pow(e.clientY - centerY, 2));
+                
+                // Clamp size
+                const maxR = Math.min(rect.width, rect.height) / 2 - 20;
+                let r = Math.min(Math.max(dist, 20), maxR);
+                
+                // Update CSS
+                const size = r * 2;
+                circle.style.width = `${size}px`;
+                circle.style.height = `${size}px`;
+
+                // Update Math
+                valR.innerText = r.toFixed(2);
+                valC.innerText = (2 * Math.PI * r).toFixed(2);
+            });
+        }
+
+        // --- 6. Three.js Cosmos ---
+        function initThreeJS() {
+            const container = document.getElementById('three-container');
+            
+            // Scene
+            const scene = new THREE.Scene();
+            // Fog for depth
+            scene.fog = new THREE.FogExp2(0x000000, 0.002);
+
+            // Camera
+            const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+            camera.position.z = 50;
+
+            // Renderer
+            const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(window.devicePixelRatio);
+            container.appendChild(renderer.domElement);
+
+            // Objects: Sphere of Digits (represented by colored particles)
+            const particlesGeometry = new THREE.BufferGeometry();
+            const count = 2000;
+            const positions = new Float32Array(count * 3);
+            const colors = new Float32Array(count * 3);
+
+            for(let i = 0; i < count; i++) {
+                // Sphere distribution
+                const phi = Math.acos(-1 + (2 * i) / count);
+                const theta = Math.sqrt(count * Math.PI) * phi;
+
+                const r = 20;
+                const x = r * Math.cos(theta) * Math.sin(phi);
+                const y = r * Math.sin(theta) * Math.sin(phi);
+                const z = r * Math.cos(phi);
+
+                positions[i * 3] = x;
+                positions[i * 3 + 1] = y;
+                positions[i * 3 + 2] = z;
+
+                // Color based on Pi Digit
+                const digit = PI_RAW[i % PI_RAW.length];
+                const hexColor = COLORS[digit];
+                const color = new THREE.Color(hexColor);
+
+                colors[i * 3] = color.r;
+                colors[i * 3 + 1] = color.g;
+                colors[i * 3 + 2] = color.b;
+            }
+
+            particlesGeometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+            particlesGeometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
+            // Shader Material for glowing dots
+            const particlesMaterial = new THREE.PointsMaterial({
+                size: 0.4,
+                vertexColors: true,
+                transparent: true,
+                opacity: 0.8,
+                sizeAttenuation: true
+            });
+
+            const sphereSystem = new THREE.Points(particlesGeometry, particlesMaterial);
+            scene.add(sphereSystem);
+
+            // Outer Galaxy Ring
+            const ringGeo = new THREE.TorusGeometry(35, 0.1, 16, 100);
+            const ringMat = new THREE.MeshBasicMaterial({ color: 0xFFD700, transparent: true, opacity: 0.3 });
+            const ring = new THREE.Mesh(ringGeo, ringMat);
+            ring.rotation.x = Math.PI / 2;
+            scene.add(ring);
+
+            // Mouse Interaction
+            let mouseX = 0;
+            let mouseY = 0;
+            let targetRotationX = 0;
+            let targetRotationY = 0;
+
+            document.addEventListener('mousemove', (event) => {
+                mouseX = (event.clientX - window.innerWidth / 2) * 0.001;
+                mouseY = (event.clientY - window.innerHeight / 2) * 0.001;
+            });
+
+            // Animation Loop
+            function animate() {
+                requestAnimationFrame(animate);
+
+                targetRotationY += 0.002;
+                
+                // Smooth rotation based on mouse
+                sphereSystem.rotation.y += 0.05 * (mouseX - sphereSystem.rotation.y);
+                sphereSystem.rotation.x += 0.05 * (mouseY - sphereSystem.rotation.x);
+                
+                // Continuous slow rotation
+                sphereSystem.rotation.y += 0.002;
+
+                ring.rotation.z -= 0.001;
+                ring.rotation.x += (mouseY * 0.5 - ring.rotation.x) * 0.1;
+
+                // Pulse effect
+                const time = Date.now() * 0.001;
+                particlesMaterial.size = 0.4 + Math.sin(time) * 0.1;
+
+                renderer.render(scene, camera);
+            }
+
+            animate();
+
+            // Handle Resize
+            window.addEventListener('resize', () => {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            });
+        }
+    </script>
+</body>
+</html>
